@@ -7,7 +7,7 @@ RUN --mount=type=cache,target=/root/.m2 mvn -B -ntp package
 
 FROM eclipse-temurin:21-jre-jammy
 WORKDIR /app
-COPY --from=build /build/target/vehicle-inventory-service-*.jar /app/app.jar
+COPY --from=build /build/target/ourcar-shop-inventory-service-*.jar /app/app.jar
 USER 10001:10001
 EXPOSE 8080
 ENTRYPOINT ["java", "-jar", "/app/app.jar"]

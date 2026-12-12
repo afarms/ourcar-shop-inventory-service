@@ -56,7 +56,7 @@ public class InventoryEnvelopeCodec {
                 .put("messageId", UUID.randomUUID().toString())
                 .put("sagaId", command.owner().sagaId().toString())
                 .put("correlationId", command.correlationId().toString())
-                .put("source", "vehicle-inventory-service")
+                .put("source", "ourcar-shop-inventory-service")
                 .put("timestamp", Instant.now().toString())
                 .put("sagaVersion", command.version());
         var payload = message.putObject("payload").put("orderId", command.owner().orderId().toString());

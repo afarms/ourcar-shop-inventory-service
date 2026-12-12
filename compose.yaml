@@ -1,5 +1,9 @@
+# Preserve existing local containers and the PostgreSQL volume across checkout renames.
+name: vehicle-inventory-service
+
 services:
   app:
+    image: ourcar-shop-inventory-service-app
     build: .
     depends_on:
       postgres:

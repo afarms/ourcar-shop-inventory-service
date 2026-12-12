@@ -1,4 +1,4 @@
-# vehicle-inventory-service
+# ourcar-shop-inventory-service
 
 Serviço de catálogo e estoque de veículos em Java 21. Gerencia cadastro, edição, disponibilidade, reserva, confirmação de venda e liberação.
 

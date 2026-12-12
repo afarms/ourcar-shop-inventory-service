@@ -1,6 +1,6 @@
 spring:
   application:
-    name: vehicle-inventory-service
+    name: ourcar-shop-inventory-service
   profiles:
     default: local
   task:
