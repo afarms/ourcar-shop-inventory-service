@@ -6,9 +6,9 @@
     <version>3.5.16</version><relativePath/>
   </parent>
   <groupId>com.vehicleinventory</groupId>
-  <artifactId>vehicle-inventory-service</artifactId>
+  <artifactId>ourcar-shop-inventory-service</artifactId>
   <version>0.0.1-SNAPSHOT</version>
-  <name>vehicle-inventory-service</name>
+  <name>ourcar-shop-inventory-service</name>
   <description>Vehicle model and unit inventory service</description>
   <properties>
     <java.version>21</java.version>
