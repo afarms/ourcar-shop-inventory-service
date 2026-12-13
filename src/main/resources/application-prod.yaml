@@ -1,3 +1,8 @@
+springdoc:
+  api-docs:
+    path: /docs/inventory/v3/api-docs
+  swagger-ui:
+    path: /docs/inventory/swagger-ui.html
 spring:
   datasource:
     url: jdbc:postgresql://${DB_HOST}:${DB_PORT:5432}/ourcar_shop_inventory_db?sslmode=verify-full&sslrootcert=${DB_SSL_ROOT_CERT}

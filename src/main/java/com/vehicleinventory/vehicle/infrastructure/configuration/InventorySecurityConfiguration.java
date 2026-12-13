@@ -43,6 +43,8 @@ public class InventorySecurityConfiguration {
                         .requestMatchers(HttpMethod.GET, MODELS, MODELS + "/*", UNITS, UNITS + "/*")
                         .hasAnyRole("ADMIN", "CUSTOMER")
                         .requestMatchers(HttpMethod.GET, "/swagger-ui.html", "/swagger-ui/**", "/v3/api-docs/**").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/docs/inventory/swagger-ui.html",
+                                "/docs/inventory/swagger-ui/**", "/docs/inventory/v3/api-docs/**").permitAll()
                         .requestMatchers(HttpMethod.GET, "/actuator/health/liveness", "/actuator/health/readiness").permitAll()
                         .anyRequest().denyAll())
                 .oauth2ResourceServer(server -> server.jwt(jwt -> jwt.jwtAuthenticationConverter(authentication)))
