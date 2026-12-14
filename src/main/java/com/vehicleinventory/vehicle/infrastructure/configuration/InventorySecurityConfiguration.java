@@ -29,11 +29,11 @@ public class InventorySecurityConfiguration {
 
     @Bean
     SecurityFilterChain inventorySecurity(HttpSecurity http) throws Exception {
-        var groups = new JwtGrantedAuthoritiesConverter();
-        groups.setAuthoritiesClaimName("cognito:groups");
-        groups.setAuthorityPrefix("ROLE_");
         var authentication = new JwtAuthenticationConverter();
-        authentication.setJwtGrantedAuthoritiesConverter(groups);
+        var roles = new JwtGrantedAuthoritiesConverter();
+        roles.setAuthoritiesClaimName("roles");
+        roles.setAuthorityPrefix("ROLE_");
+        authentication.setJwtGrantedAuthoritiesConverter(roles);
 
         return http.csrf(csrf -> csrf.disable())
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
@@ -53,9 +53,10 @@ public class InventorySecurityConfiguration {
 
     @Bean
     @Profile("prod")
-    JwtDecoder cognitoJwtDecoder(@Value("${inventory.cognito.issuer}") String issuer,
-                                @Value("${inventory.cognito.client-id}") String clientId) {
-        var decoder = NimbusJwtDecoder.withJwkSetUri(issuer + "/.well-known/jwks.json").build();
+    JwtDecoder productionJwtDecoder(@Value("${inventory.auth.issuer}") String issuer,
+                                @Value("${inventory.auth.audience}") String clientId,
+                                @Value("${inventory.auth.jwks-uri}") String jwksUri) {
+        var decoder = NimbusJwtDecoder.withJwkSetUri(jwksUri).build();
         return configureValidation(decoder, issuer, clientId);
     }
 
@@ -67,10 +68,10 @@ public class InventorySecurityConfiguration {
             bytes = new byte[32];
             new SecureRandom().nextBytes(bytes);
         } else if (bytes.length < 32) {
-            throw new IllegalArgumentException("INVENTORY_LOCAL_JWT_SECRET must contain at least 32 UTF-8 bytes.");
+            throw new IllegalArgumentException("AUTH_LOCAL_JWT_SECRET must contain at least 32 UTF-8 bytes.");
         }
         return configureValidation(NimbusJwtDecoder.withSecretKey(new SecretKeySpec(bytes, "HmacSHA256")).build(),
-                "urn:ourcar:inventory:local", "inventory-local");
+                "http://localhost/ourcar-register-local", "ourcar-register-local");
     }
 
     private JwtDecoder configureValidation(NimbusJwtDecoder decoder, String issuer, String clientId) {
@@ -78,6 +79,7 @@ public class InventorySecurityConfiguration {
                 JwtValidators.createDefaultWithIssuer(issuer),
                 new JwtClaimValidator<String>("token_use", "access"::equals),
                 new JwtClaimValidator<String>("client_id", clientId::equals),
+                new JwtClaimValidator<java.util.List<String>>("aud", audience -> audience != null && audience.contains(clientId)),
                 new JwtClaimValidator<String>("sub", subject -> subject != null && !subject.isBlank()),
                 new JwtClaimValidator<Instant>("exp", expiration -> expiration != null)));
         return decoder;

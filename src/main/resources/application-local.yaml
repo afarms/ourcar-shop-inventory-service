@@ -5,4 +5,4 @@ spring:
     password: ${DB_PASSWORD:local_inventory_password}
 inventory:
   local:
-    jwt-secret: ${INVENTORY_LOCAL_JWT_SECRET:}
+    jwt-secret: ${AUTH_LOCAL_JWT_SECRET:ourcar-local-development-only-2026}

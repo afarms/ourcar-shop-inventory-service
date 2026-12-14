@@ -72,7 +72,7 @@ class InventoryAuthorizationTest {
         var available = get(UNITS).param("status", "AVAILABLE");
         var sold = get(UNITS).param("status", "SOLD");
         if (!group.equals("ANONYMOUS")) {
-            var token = "Bearer " + token(SECRET, group, "access", "inventory-local");
+            var token = "Bearer " + token(SECRET, group, "access", "ourcar-register-local");
             for (var request : List.of(model, create, edit, available, sold)) {
                 request.header(HttpHeaders.AUTHORIZATION, token);
             }
@@ -96,9 +96,9 @@ class InventoryAuthorizationTest {
     @Test
     void rejectsIdTokensOtherClientsAndUntrustedSignatures() throws Exception {
         //arrange
-        var id = token(SECRET, "ADMIN", "id", "inventory-local");
+        var id = token(SECRET, "ADMIN", "id", "ourcar-register-local");
         var wrongClient = token(SECRET, "ADMIN", "access", "different-client");
-        var wrongKey = token("untrusted-test-secret-32-bytes-long", "ADMIN", "access", "inventory-local");
+        var wrongKey = token("untrusted-test-secret-32-bytes-long", "ADMIN", "access", "ourcar-register-local");
 
         //act
         var idResult = mvc.perform(get(UNITS).header(HttpHeaders.AUTHORIZATION, "Bearer " + id));
@@ -113,9 +113,9 @@ class InventoryAuthorizationTest {
 
     private String token(String secret, String group, String use, String client) {
         var encoder = new NimbusJwtEncoder(new ImmutableSecret<>(secret.getBytes(StandardCharsets.UTF_8)));
-        var claims = JwtClaimsSet.builder().issuer("urn:ourcar:inventory:local").subject("test-user")
+        var claims = JwtClaimsSet.builder().issuer("http://localhost/ourcar-register-local").subject("test-user")
                 .issuedAt(Instant.now()).expiresAt(Instant.now().plusSeconds(120))
-                .claim("client_id", client).claim("token_use", use).claim("cognito:groups", List.of(group)).build();
+                .audience(List.of(client)).claim("client_id", client).claim("token_use", use).claim("roles", List.of(group)).build();
         return encoder.encode(JwtEncoderParameters.from(JwsHeader.with(MacAlgorithm.HS256).build(), claims)).getTokenValue();
     }
 }

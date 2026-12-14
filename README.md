@@ -202,15 +202,15 @@ $inventoryHeaders = @{ Authorization = "Bearer $env:INVENTORY_ACCESS_TOKEN" }
 Invoke-RestMethod "http://localhost:8080/api/v1/vehicle-units?status=AVAILABLE" -Headers $inventoryHeaders
 ```
 
-No perfil `local`, os componentes SQS ficam desativados. Para chamadas autenticadas locais, configure `INVENTORY_LOCAL_JWT_SECRET` com pelo menos 32 bytes UTF-8 e assine um JWT HS256 com essa chave. O token local usa `iss=urn:ourcar:inventory:local`, `client_id=inventory-local`, `token_use=access`, `sub` preenchido, `exp` válido e a lista `cognito:groups`. Sem segredo configurado, a aplicação usa uma chave efêmera.
+No perfil `local`, o SQS fica desativado. Faça login no Register e use o access token com a mesma `AUTH_LOCAL_JWT_SECRET` nos dois serviços.
 
 ## Produção AWS
 
 | Variável | Valor |
 | --- | --- |
 | `SPRING_PROFILES_ACTIVE` | `prod` |
-| `AWS_REGION` | Região do Cognito e das filas |
-| `COGNITO_USER_POOL_ID`, `COGNITO_APP_CLIENT_ID` | IDs do User Pool e do App Client |
+| `AWS_REGION` | Região das filas |
+| `AUTH_ISSUER`, `AUTH_JWKS_URI` | Emissor e endereço interno do JWKS do Register. A audiência padrão é `ourcar-shop-api`. |
 | `DB_HOST`, `DB_PASSWORD` | DNS do RDS e senha do usuário do Inventory |
 | `DB_SSL_ROOT_CERT` | Caminho do bundle CA do RDS montado no contêiner |
 | `DB_PORT`, `DB_USERNAME` | Padrões `5432` e `inventory_user` |
