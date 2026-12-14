@@ -13,6 +13,7 @@ inventory:
     region: ${AWS_REGION}
     command-queue-url: ${INVENTORY_COMMAND_QUEUE_URL}
     orchestrator-queue-url: ${ORCHESTRATOR_COMMAND_QUEUE_URL}
-  cognito:
-    issuer: https://cognito-idp.${AWS_REGION}.amazonaws.com/${COGNITO_USER_POOL_ID}
-    client-id: ${COGNITO_APP_CLIENT_ID}
+  auth:
+    issuer: ${AUTH_ISSUER}
+    audience: ${AUTH_AUDIENCE:ourcar-shop-api}
+    jwks-uri: ${AUTH_JWKS_URI:http://ourcar-shop-register-service:8081/api/v1/auth/.well-known/jwks.json}
