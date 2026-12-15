@@ -1,6 +1,6 @@
 # ourcar-shop-inventory-service
 
-Serviço de catálogo e estoque de veículos em Java 21. Gerencia cadastro, edição, disponibilidade, reserva, confirmação de venda e liberação.
+Serviço de catálogo e estoque de veículos em Java 21. Gerencia cadastro, edição, disponibilidade, reserva, confirmação de venda e liberação. O Inventory responde à SAGA sem acessar credenciais SMTP. O Orchestrator solicita o aviso de retirada após as confirmações de estoque e pedido.
 
 ## Stack e dependências
 
