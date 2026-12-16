@@ -2,3 +2,5 @@
 !pom.xml
 !src/
 !src/**
+!verified/
+!verified/ourcar-shop-inventory-service-*.jar
