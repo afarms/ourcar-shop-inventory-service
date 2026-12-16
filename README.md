@@ -242,7 +242,24 @@ Os rollbacks iniciais removem tabelas e dados e não são executados automaticam
 Com Docker disponível:
 
 ```powershell
-mvn -B -ntp -Pintegration verify
+mvn -B -ntp -Pintegration clean verify
 ```
 
 O Testcontainers cria um PostgreSQL 17 isolado. O perfil valida migrations, constraints, paginação por preço, reatribuição concorrente de modelo, reserva concorrente, compensação fora de ordem e reentrega idempotente dos comandos.
+
+## JaCoCo e SonarQube Cloud
+
+O comando acima reúne a cobertura dos testes unitários e do `VehicleInventoryIT`. Abra `target/site/jacoco/index.html` para consultar o relatório local. O scanner importa `target/site/jacoco/jacoco.xml`.
+
+1. No [projeto Inventory](https://sonarcloud.io/dashboard?id=afarms_ourcar-shop-inventory-service), abra **Administration → Analysis Method** e desative **Automatic Analysis**.
+2. Em **Access Tokens → Personal Tokens**, use um token válido de uma conta com permissão para analisar o projeto. Guarde o valor como `SONAR_TOKEN` nos [segredos do repositório](https://github.com/afarms/ourcar-shop-inventory-service/settings/secrets/actions). O CI roda fora do ambiente `prod`.
+3. Abra um PR interno para `main`. No [CI](.github/workflows/ci.yml), confira o artefato `jacoco-inventory`, a importação do XML e o Quality Gate. PRs de forks e do Dependabot executam apenas os testes e a cobertura.
+4. Após o merge, consulte **Measures → Coverage**. Selecione **Overall Code** para o projeto inteiro ou **New Code** para as alterações recentes.
+
+## Publicação
+
+Cada push na `main` inicia o [CI/CD](.github/workflows/cd.yml). O job `verify` chama o CI para o commit integrado. Testes com falha, token ausente, reprovação do Quality Gate ou espera superior a 300 segundos pelo Sonar bloqueiam o job `publish`.
+
+O CD monta a imagem com o JAR validado na mesma execução, usando o estágio `verified`. Se a tag imutável do commit já existir no ECR, o CD reutiliza a imagem. O build local com `docker build .` continua compilando o código-fonte.
+
+Execute `ci.yml` manualmente na `main` para atualizar a análise sem publicar. A execução manual de `cd.yml` valida antes de publicar no ECR. Desmarque `deploy_to_eks` para pular a atualização do EKS.
